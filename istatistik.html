@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Sıralama ve istatistikler</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0d0c);--ink:light-dark(#0b0d0c,#f3f6f4);--dim:light-dark(#5a615d,#a3aca7);--line:light-dark(#dcdfdd,#2b302d);--mint:light-dark(#b8f5d0,#12402a);--on:light-dark(#0b0d0c,#d5fbe4)}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0 auto;max-width:720px;padding:24px 16px 48px;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}h1{font-size:32px;line-height:1.1;margin:0 0 12px}h2{font-size:20px;margin:28px 0 4px}a{color:inherit}input,select,button{font:600 16px system-ui,sans-serif;min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}button{width:auto;padding:0 18px;background:var(--ink);color:var(--bg);margin-top:10px;cursor:pointer}.dim{color:var(--dim);font-size:14px}</style><style>.g{display:grid;gap:12px}.b{display:grid;grid-template-columns:36px minmax(0,1fr) 52px;gap:10px;align-items:center;margin:6px 0}.b i{display:block;height:24px;background:var(--mint);border-radius:4px}h3{font-size:16px;margin:18px 0 4px}.big{font-size:26px;font-weight:700;margin:12px 0 4px}.r{display:grid;grid-template-columns:32px minmax(0,1fr) 48px;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.b.w{grid-template-columns:92px minmax(0,1fr) 52px}</style></head><body>
+<p><a href="index.html">Not senaryosu'na dön</a></p>
+<h1>Sıralama ve istatistikler</h1>
+<p id="m" role="status">Yükleniyor…</p>
+<div id="giris" hidden><p><a href="index.html">Transkriptini yükleyip “Evet” dersen</a> burası açılır. Daha önce başka cihazdan katkı verdiysen kodunu yaz:</p><label for="k">Kodun</label><input id="k" autocomplete="off"><button id="ac">Aç</button></div>
+<div id="sira" hidden><h2>Sıran</h2><div id="ben"></div><h2>Bölümlerin ortalaması</h2><div id="bl"></div></div>
+<h2 id="dh" hidden>Dersler arası ilişki</h2><p id="dm" hidden></p>
+<div id="ic" hidden><div class="g"><label>Bu dersten<select id="a"></select></label><label>Şu notu alanlar<select id="n"></select></label><label>Bu dersten ne alıyor?<select id="b"></select></label></div>
+<div id="son" aria-live="polite"></div>
+<p class="dim">Yüzdeler yaklaşıktır. 10 kişiden küçük gruplar gösterilmez. Yalnızca katkı verenlerin notlarıdır, bütün bölümü temsil etmez.</p></div>
+<script src="config.js"></script><script>
+{
+const A=window.AYAR||{},$=i=>document.getElementById(i),KK="not-katki-kodu",L=["AA","BA","BB","CB","CC","DC","DD","FD","FF","F0"];
+let kod="",sira=0;
+const rpc=async(ad,v)=>{const r=await fetch(A.url+"/rest/v1/rpc/"+ad,{method:"POST",headers:{apikey:A.anahtar,"Content-Type":"application/json"},body:JSON.stringify(v)});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.message||r.status)}return r.json()};
+const el=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p?.append(e);return e};
+const ciz=async()=>{
+  const s=++sira,d=$("son"),[a,n,b]=["a","n","b"].map(i=>$(i).value);
+  if(a===b){d.textContent="";el("p","İki farklı ders seç.",d);return}
+  try{
+    const r=await rpc("istatistik",{p_kod:kod,p_a:a,p_not:n,p_b:b});if(s!==sira)return;d.textContent="";
+    if(r.az){el("p","Bu grupta henüz 10 kişi yok. Başka bir not ya da ders dene.",d);return}
+    el("p",`Ortalama ${Number(r.ort).toFixed(1).replace(".",",")}`,d).className="big";el("p",`En az ${r.kisi} kişi`,d).className="dim";
+    for(const g of L)if(g in r.dagilim){const w=el("div",null,d);w.className="b";el("b",g,w);el("i",null,w).style.width=Math.max(2,r.dagilim[g])+"%";el("span","%"+r.dagilim[g],w)}
+    if(r.diger)el("p","Çok az kişinin aldığı harfler gösterilmiyor.",d).className="dim";
+  }catch(e){if(s===sira){d.textContent="";el("p","Yüklenemedi. Tekrar dene.",d)}}
+};
+const vir=x=>Number(x).toFixed(2).replace(".",",");
+const cizSira=R=>{
+  const d=$("ben"),b=R.ben;d.textContent="";$("bl").textContent="";$("sira").hidden=false;
+  const T=["","3,50 ve üstü","3,00–3,49","2,50–2,99","2,00–2,49","2,00 altı"];
+  if(!b)el("p","Sıralamaya girmek için en az 15 kredilik notun olmalı.",d);
+  else{
+    el("p",`${b.ad} ${b.sinif}. sınıf, ortalaman ${vir(b.ort)}`,d);
+    for(const [ad,g] of [[b.sinif+". sınıflar",b.sinifta],["Bütün bölüm",b.bolumde]]){
+      el("h3",ad,d);
+      if(!g){el("p","Bu gruptan 10 kişi katkı verince sıran görünecek.",d);continue}
+      el("p",`${g.kisi} kişi içinde ${g.sira}. sıradasın`,d).className="big";
+      for(let s=1;s<6;s++)if(s in g.dagilim){const w=el("div",null,d);w.className="b w";el("span",T[s],w);el("i",null,w).style.width=Math.max(2,g.dagilim[s])+"%";el("span","%"+g.dagilim[s],w)}
+    }
+  }
+  if(!R.bolumler.length)el("p","Bir bölümden 10 kişi katkı verince burada görünecek.",$("bl"));
+  let son,no=0;
+  for(const x of R.bolumler){
+    if(x.sinif!==son){son=x.sinif;no=0;el("h3",son==null?"Bütün sınıflar":son+". sınıflar",$("bl"))}
+    const w=el("div",null,$("bl"));w.className="r";el("b",++no+".",w);el("span",`${x.ad} (en az ${x.kisi} kişi)`,w);el("b",Number(x.ort).toFixed(1).replace(".",","),w);
+  }
+};
+const ac=async k=>{
+  $("m").textContent="Yükleniyor…";
+  try{
+    const [D,R]=await Promise.all([rpc("ders_listesi",{p_kod:k}),rpc("siralama",{p_kod:k})]);kod=k;$("giris").hidden=true;$("m").textContent="";cizSira(R);$("dh").hidden=false;
+    if(D.length<2){$("dm").hidden=false;$("dm").textContent="Henüz yeterli veri yok. Aynı dersleri alan en az 10 kişi katkı verince istatistikler burada görünecek.";return}
+    for(const i of ["a","b"]){$(i).textContent="";for(const d of D){const o=el("option",d.ad+" ("+d.kod+")",$(i));o.value=d.kod}}
+    $("b").value=D[1].kod;$("n").textContent="";L.forEach(g=>el("option",g,$("n")));
+    $("m").textContent="";$("ic").hidden=false;ciz();
+  }catch(e){$("giris").hidden=false;$("m").textContent=/katki yok/.test(e.message)?(k?"Bu koda ait kayıt yok.":""):"Bağlanılamadı. Sayfayı yenile."}
+};
+$("ic").addEventListener("change",ciz);$("ac").addEventListener("click",()=>ac($("k").value.trim()));
+let k="";try{k=localStorage.getItem(KK)||""}catch(e){}
+if(!A.url||!A.anahtar)$("m").textContent="İstatistikler henüz açık değil.";else if(k)ac(k);else{$("m").textContent="";$("giris").hidden=false}
+}
+</script></body></html>

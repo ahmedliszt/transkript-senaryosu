@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Not senaryosu</title>
+<meta name="claude:search" content="Üniversite öğrencileri için transkriptten ortalama hesaplayıcı. Öğrenci transkript PDF'ini ya da ekran görüntüsünü seçer, dersler tarayıcıda okunur, harf notları denenerek üç ayrı senaryoda dönem (YANO) ve genel ortalama (AGNO) görülür. Hedef ortalama için gereken not da hesaplanır. Beyaz sayfa, nane yeşili alanlar. GPA calculator, what-if GPA planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0d0c);--ink:light-dark(#0b0d0c,#f3f6f4);--dim:light-dark(#5a615d,#a3aca7);--line:light-dark(#dcdfdd,#2b302d);--mint:light-dark(#b8f5d0,#12402a);--on:light-dark(#0b0d0c,#d5fbe4);--bad:light-dark(#a3261b,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2,output,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.in{width:100%;max-width:680px;margin:0 auto;padding-inline:16px}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;cursor:pointer}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:17px;min-height:52px;padding:0 20px}
+select,input{font:600 16px Inter,system-ui,sans-serif;height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid #1f9d5b;outline-offset:2px}
+.dim{color:var(--dim);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#start{flex:1;overflow-y:auto}
+#drop{background:var(--mint);color:var(--on);padding-block:32px 36px}
+#drop.over{outline:4px dashed var(--on);outline-offset:-12px}
+#drop h1{font-size:clamp(34px,9vw,52px)}
+#drop p{max-width:34em;margin:12px 0 20px}
+.sheet{background:var(--bg);color:var(--ink);border-radius:6px;padding:14px 16px;margin-bottom:24px;max-width:420px}
+.sheet div{display:grid;grid-template-columns:1fr 24px 44px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.sheet div:last-child{border:0}
+.sheet i{height:9px;border-radius:5px;background:var(--line)}
+.sheet b{text-align:center;background:var(--mint);color:var(--on);border-radius:6px;padding:2px 0}
+.alt{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+#msg{color:var(--bad);font-weight:600}
+#busy{font-weight:600}
+</style>
+<div id="start">
+<section id="drop"><div class="in">
+<div class="sheet" aria-hidden="true"><div><i style="width:82%"></i><i></i><b>AA</b></div><div><i style="width:58%"></i><i></i><b>BA</b></div><div><i style="width:70%"></i><i></i><b>?</b></div></div>
+<h1>Not senaryosu</h1>
+<p>Transkriptini yükle, bu dönemki derslerine harf notu seç, ortalaman kaç olur gör.</p>
+<input id="file" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" multiple hidden>
+<button id="pick" class="main" type="button">PDF ya da ekran görüntüsü seç</button>
+<div id="sec" hidden>
+<h2>Notların istatistik havuzuna eklensin mi?</h2>
+<p>Evet dersen bölümün, sınıfın, derslerin, kredilerin, harf notların ve dersi kaçıncı döneminde aldığın, dosyan okununca otomatik kaydedilir. Amaç, “Matematik 1'den AA alanlar Devre Teorisi'nden ne alıyor?” gibi istatistikler çıkarmak.</p>
+<p>Notların <b>adın olmadan</b> saklanır. Adın, öğrenci numaran, T.C. numaran ve dosyan gönderilmez. Notların tek kayıt olarak birlikte durur, <span data-a="sorumlu"></span> görebilir. Seni iyi tanıyan biri tahmin edebilir. İstediğin an silebilirsin.</p>
+<p><b>Evet diyenler bölümündeki sırasını ve ders istatistiklerini görebilir.</b> Bunun için ortalaman hesaplanıp bölümünün ve sınıfının sıralamasına isimsiz katılır. Sonraki dönem yeni transkriptini yüklersen eski kaydın notlarından tanınıp güncellenir. Diğer kullanıcılar senin notlarını ya da ortalamanı tek tek göremez, yalnızca en az 10 kişilik grupların toplu sonucunu görür. Hayır dersen ortalama hesaplayıcı aynı çalışır, sıralama ve istatistik sayfası açılmaz. <a href="gizlilik.html">Aydınlatma metni</a></p>
+<div class="iki"><button id="evet" class="main" type="button">Evet, ekle ve transkript seç</button><button id="hayir" class="main" type="button">Hayır, eklemeden transkript seç</button></div>
+<p id="sayac" hidden></p>
+</div>
+<style>#sec h2{font-size:24px}.iki{display:grid;gap:10px;max-width:420px}#sec p:last-child{margin-bottom:0}</style>
+</div></section>
+<div class="in">
+<p id="busy" role="status" hidden></p>
+<p id="msg" role="alert" hidden></p>
+<div class="alt"><button id="demo" type="button">Örnekle dene</button><button id="manual" type="button">Dersleri elle gir</button></div>
+<p>En doğru sonuç PDF ile çıkar. Ekran görüntüsünde yazılar net, “Kredi, ECTS, NOT” başlıkları görünür olsun. Birden fazla görüntü seçebilirsin.</p>
+<p>Dosyan telefonunda ya da bilgisayarında okunur, dosyanın kendisi hiçbir yere gönderilmez. Notların da yalnızca sen “Evet” dersen, adın olmadan gönderilir. Hayır dersen de ortalama hesaplayıcı aynı çalışır.</p>
+<p class="dim">Yıldız Teknik Üniversitesi OBS transkriptine göre hazırlandı. Üniversiteyle resmî bir bağlantısı yoktur. Kesin ortalama için OBS'yi esas al.</p>
+</div></div>
+
+<style>
+#app{flex:1;overflow-y:auto}
+#app .in{padding-block:18px 24px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.head h1{font-size:28px}
+#check{margin:8px 0 14px}
+#check.bad{color:var(--bad);font-weight:600}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tabs button{padding:8px 4px;line-height:1.25;font-size:14px}
+#tabs .big{display:block;font-size:22px}
+#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#app h2{font-size:21px;margin:26px 0 4px}
+#fill{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 88px 44px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row b{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.row select.on{background:var(--mint);color:var(--on);border-color:transparent}
+.row button{padding:0;border:0;color:var(--dim);font-size:22px}
+#add{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px;margin-top:12px;align-items:end}
+#add label,.goal label{font-size:14px;font-weight:600}
+.goal{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:end}
+.goal p{margin:0}
+summary{font:700 21px/1.2 "Space Grotesk",Inter,sans-serif;padding:12px 0;cursor:pointer;margin-top:16px}
+#bar{background:var(--mint);color:var(--on);padding:10px 0 max(10px,env(safe-area-inset-bottom,0px))}
+#bar .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#bar span{display:block;font-weight:600;font-size:14px}
+#bar output{display:block;font-size:40px;font-variant-numeric:tabular-nums}
+</style>
+<div id="app" hidden><div class="in">
+<div class="head"><h1>Not senaryosu</h1><button id="again" type="button">Baştan başla</button></div>
+<p id="check" class="dim"></p>
+<p id="kd" role="status" hidden></p>
+<div id="tabs" role="group" aria-label="Senaryolar"></div>
+<h2 id="term">Bu dönem</h2>
+<div id="fill" role="group" aria-label="Hepsini doldur"></div>
+<div id="now"></div>
+<form id="add"><label>Ders ekle<input id="an" placeholder="Ders adı" required maxlength="80"></label><label>Kredi<input id="ac" inputmode="decimal" placeholder="3" required></label><button>Ekle</button></form>
+<h2>Hedefim</h2>
+<div class="goal"><label>Genel ort.<input id="goal" inputmode="decimal" value="3,50"></label><p id="need" aria-live="polite"></p></div>
+<details><summary>Önceki dersler</summary><p class="dim">Bir dersi yükseltmek istersen yeni harfini burada dene. Tekrar alınan derste son not sayılır. Yanlış okunan dersi çarpıyla çıkar.</p><div id="old"></div></details>
+<section id="katki" hidden>
+<h2>Notlarımla katkı ver (isteğe bağlı)</h2>
+<div id="kform">
+<p>Bölümün, sınıfın, ders kodların, ders adların, kredilerin, harf notların ve hangi dönemde aldığın kaydedilir. Amaç, “Matematik 1'den AA alanlar Devre Teorisi'nden ne alıyor?” gibi istatistikler çıkarmak.</p>
+<p>Adın, öğrenci numaran, T.C. kimlik numaran ve dosyan <b>gönderilmez</b>. Ama notların tek bir kişinin kaydı olarak birlikte durur ve <span data-a="sorumlu"></span> bunları bir arada görebilir. Seni iyi tanıyan biri notlarından tahmin edebilir. Ortalaman bölüm sıralamasına isimsiz katılır. Katkı verenler yalnızca en az 10 kişilik grupların toplu sonucunu görür. İstemezsen boş bırak, hesaplayıcı aynen çalışır.</p>
+<label class="dim" for="kb">Bölümün</label><input id="kb" maxlength="60">
+<label class="dim" for="kn">Sınıfın</label><select id="kn"><option value="">Seç</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+<details><summary>Gönderilecek veriyi gör</summary><pre id="kon"></pre></details>
+<p><a href="gizlilik.html">Aydınlatma metnini oku</a></p>
+<label id="kl"><input id="kc" type="checkbox"> <span>Yukarıda yazan notlarımın bu istatistik amacıyla saklanmasını kabul ediyorum.</span></label>
+<button id="kg" class="main" type="button" disabled>Katkı ver</button>
+</div>
+<div id="kok" hidden><p>Notların havuzda. <a href="istatistik.html">Ders istatistiklerini gör</a></p><p>Silme kodun:</p><pre id="kkod"></pre><p class="dim">Bu kodu sakla. Başka cihazdan silmek için aydınlatma sayfasında gerekir.</p><button id="ks" type="button">Verimi sil</button></div>
+<p id="km" role="status"></p>
+</section>
+<style>#katki input:not([type=checkbox]){margin-bottom:8px}#kl{display:flex;gap:10px;align-items:flex-start;margin:14px 0}#kc{width:24px;height:24px;flex:none;margin:0}#katki pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#kg:disabled{opacity:.45}a{color:inherit}</style>
+</div></div>
+<footer id="bar" hidden><div class="in" aria-live="polite"><div><span>Bu dönem</span><output id="yano">–</output></div><div><span id="gl">Genel ortalama</span><output id="agno">–</output></div></div></footer>
+
+<script src="config.js"></script>
+<script>
+{
+const P={AA:4,BA:3.5,BB:3,CB:2.5,CC:2,DC:1.5,DD:1,FD:.5,FF:0,F0:0};
+const L=Object.keys(P),KEY="not-senaryosu-1",$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const rnd=x=>Math.round((x+1e-9)*100)/100;
+const f=x=>x==null?"–":rnd(x).toFixed(2).replace(".",",");
+const num=s=>parseFloat(String(s).replace(",","."));
+// ders: {id,code,name,cr,g,t} ; t = dönem sırası, now = bu dönemin sırası
+const blank=()=>({list:[],now:0,term:"Bu dönem",note:"",ok:true,sc:[{},{},{}],cur:0,goal:"3,50"});
+let S=blank();
+
+const grade=(c,m)=>c.id in m?m[c.id]:c.g;
+const avg=(m,fill,only)=>{
+  const last=new Map();
+  for(const c of [...S.list].sort((a,b)=>a.t-b.t)){
+    if(only&&c.t!==S.now)continue;
+    const g=grade(c,m);let p=P[g];
+    if(p===undefined&&!g&&c.t===S.now&&fill!=null)p=fill;
+    if(p!==undefined&&c.cr!=null)last.set(c.code||c.id,[c.cr,p]);
+  }
+  let cr=0,pt=0;for(const [k,p] of last.values()){cr+=k;pt+=k*p}
+  return cr?pt/cr:null;
+};
+
+const row=c=>{
+  const v=grade(c,S.sc[S.cur])||"";
+  const opts=(c.g&&!(c.g in P)?[c.g]:[]).concat(L);
+  return `<div class="row"><label for="g${c.id}"><b>${esc(c.name)}</b><span class="dim">${c.code?esc(c.code)+", ":""}${c.cr==null?"kredi okunamadı":c.cr?String(c.cr).replace(".",",")+" kredi":"kredisiz"}</span></label><select id="g${c.id}" data-id="${c.id}" class="${v&&(c.t===S.now||v!==c.g)?"on":""}"><option value="">Seç</option>${opts.map(g=>`<option${g===v?" selected":""}>${esc(g)}</option>`).join("")}</select><button type="button" data-del="${c.id}" aria-label="${esc(c.name)} dersini çıkar">×</button>${c.cr==null||S.edit?`<input data-cr="${c.id}" id="k${c.id}" inputmode="decimal" value="${c.cr==null?"":String(c.cr).replace(".",",")}" placeholder="Kredisini yaz" aria-label="${esc(c.name)} kredisi">`:""}</div>`;
+};
+/* İsteğe bağlı katkı */
+const A=window.AYAR||{},SURUM="2026-12-5",KK="not-katki-kodu";
+const acik=!!(A.url&&A.anahtar&&A.sorumlu&&A.iletisim&&A.sunucu);
+const kod=()=>{try{return localStorage.getItem(KK)}catch(e){return null}};
+const paket=()=>{
+  const g=S.list.filter(c=>/^[A-Z]{3}\d{4}$/.test(c.code)&&c.g in P&&c.cr!=null),t=[...new Set(g.map(c=>c.t))].sort((a,b)=>a-b);
+  return g.map(c=>({c:c.code,n:c.name.slice(0,80),k:c.cr,g:c.g,t:t.indexOf(c.t)+1}));
+};
+const rpc=async(ad,veri)=>{const r=await fetch(A.url+"/rest/v1/rpc/"+ad,{method:"POST",headers:{apikey:A.anahtar,"Content-Type":"application/json"},body:JSON.stringify(veri)});if(!r.ok)throw Error(r.status);return r.status===204?null:r.json()};
+const katki=()=>{
+  const v=paket(),k=kod();$("katki").hidden=!(acik&&(k||(S.src&&S.ok&&v.length&&S.izin)));
+  if($("katki").hidden)return;
+  document.querySelectorAll("[data-a]").forEach(e=>e.textContent=A[e.dataset.a]);
+  $("kform").hidden=!!k;$("kok").hidden=!k;$("kkod").textContent=k||"";
+  $("kb").value=S.dept||"";$("kn").value=S.sinif||"";$("kc").checked=false;$("kg").disabled=true;
+  $("kon").textContent=v.map(c=>`${c.t}. dönem  ${c.c}  ${c.n}  ${c.k} kredi  ${c.g}`).join("\n");
+};
+const results=()=>{
+  const m=S.sc[S.cur];
+  $("tabs").innerHTML=S.sc.map((x,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===S.cur}">Senaryo ${i+1}<span class="big">${f(avg(x))}</span></button>`).join("");
+  $("yano").textContent=f(avg(m,null,true));$("agno").textContent=f(avg(m));
+  const t=num(S.goal),a0=avg(m,0),a4=avg(m,4),n=S.list.filter(c=>c.t===S.now&&c.cr&&!grade(c,m)).length;
+  let s;
+  if(!(t>0&&t<=4))s="0 ile 4 arasında bir hedef yaz.";
+  else if(a4==null)s="Önce ders ekle.";
+  else if(!n)s=rnd(a4)>=t?"Bu senaryoda hedefe ulaşıyorsun.":`Bu senaryo hedefin ${f(t-rnd(a4))} altında kalıyor.`;
+  else if(a0>=t)s="Kalan dersler ne olursa olsun hedefin üstündesin.";
+  else if(a4<t)s=`Bu dönem yetmiyor: kalan ${n} dersin hepsi AA olsa ${f(a4)} oluyor.`;
+  else s=`Not seçmediğin ${n} derste ortalaman en az ${f(Math.ceil(((t-a0)/(a4-a0)*4-1e-9)*100)/100)} olmalı.`;
+  $("need").textContent=s;
+};
+const draw=()=>{
+  const on=S.list.length>0||S.open;
+  $("start").hidden=on;$("app").hidden=!on;$("bar").hidden=!on;if(!on)return;
+  $("check").textContent=S.note;$("check").className=S.ok?"dim":"bad";
+  $("term").textContent=S.term;$("goal").value=S.goal;
+  $("fill").innerHTML=["AA","BA","BB","CB","CC"].map(g=>`<button type="button" data-fill="${g}">Hepsi ${g}</button>`).join("")+`<button type="button" data-fill="">Temizle</button>`;
+  const now=S.list.filter(c=>c.t===S.now),old=S.list.filter(c=>c.t!==S.now);
+  $("now").innerHTML=now.map(row).join("")||`<p class="dim">Bu dönem için ders yok. Aşağıdan ekle.</p>`;
+  $("old").innerHTML=old.map(row).join("")||`<p class="dim">Önceki ders yok.</p>`;
+  results();katki();
+};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const go=s=>{S=s;draw();save()};
+
+/* PDF okuma */
+const add=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(Error("lib"));document.body.append(s)});
+let lib;
+const pdfjs=()=>lib??=(async()=>{const u="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";await add(u+"pdf.min.js");await add(u+"pdf.worker.min.js");return window.pdfjsLib})().catch(e=>{lib=null;throw e});
+/* Ekran görüntüsü okuma: önce ders satırları, sonra kredi ve not hücreleri tek tek */
+let ocr;
+const reader=()=>ocr??=(async()=>{
+  const cdn="https://cdn.jsdelivr.net/npm/";
+  await add(cdn+"tesseract.js@6.0.1/dist/tesseract.min.js");
+  const r=await fetch("tur.json");if(!r.ok)throw Error("lib");
+  const [data]=await r.json();
+  // Dil dosyası sayfayla birlikte gelir, işçi onu ağdan istemesin
+  const src=`const D=${JSON.stringify(data)},F=self.fetch;self.fetch=(u,o)=>String(u).includes("traineddata")?Promise.resolve(new Response(Uint8Array.from(atob(D),c=>c.charCodeAt(0)))):F(u,o);importScripts("${cdn}tesseract.js@6.0.1/dist/worker.min.js")`;
+  return window.Tesseract.createWorker("tur",1,{workerBlobURL:false,workerPath:URL.createObjectURL(new Blob([src],{type:"text/javascript"})),corePath:cdn+"tesseract.js-core@6.1.2/tesseract-core-simd-lstm.wasm.js",langPath:location.origin,cacheMethod:"none"});
+})().catch(e=>{ocr=null;throw Error("ocr")});
+const DG={"İ":1,I:1,i:1,"ı":1,l:1,"|":1,O:0,"Ö":0,o:0,S:5,B:8,Z:2};
+const digits=t=>[...t].map(c=>/\d/.test(c)?c:DG[c]??"x").join("");
+const codeOf=t=>{
+  t=t.replace(/[^\p{L}\d|]/gu,"");
+  for(const n of [5,4]){const d=digits(t.slice(-n)),a=t.slice(0,-n).replace(/^\|/,"");if(/\d.*\d/.test(t.slice(-n))&&!d.includes("x")&&/^[A-ZÇĞİÖŞÜ]{2,4}$/.test(a)&&(n===4||a.length===3))return a.slice(-3)+d.slice(0,4)}
+  return null;
+};
+const parseImg=async(file,say)=>{
+  const w=await reader(),bmp=await createImageBitmap(file);
+  const k=Math.min(4,Math.max(1,2340/bmp.width)),cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+  cv.width=bmp.width*k;cv.height=bmp.height*k;cx.filter="grayscale(1)";cx.imageSmoothingQuality="high";cx.drawImage(bmp,0,0,cv.width,cv.height);
+  const px=cx.getImageData(0,0,cv.width,cv.height),d=px.data;let sum=0,cnt=0;
+  for(let i=0;i<d.length;i+=404){sum+=d[i];cnt++}
+  const flip=sum/cnt<110;
+  for(let i=0;i<d.length;i+=4){let v=.3*d[i]+.59*d[i+1]+.11*d[i+2];if(flip)v=255-v;d[i]=d[i+1]=d[i+2]=v}
+  cx.putImageData(px,0,0);
+  await w.setParameters({tessedit_pageseg_mode:"11",tessedit_char_whitelist:""});
+  const r=await w.recognize(cv,{},{blocks:true});
+  const ws=(r.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words))).map(o=>({s:o.text,x:o.bbox.x0,r:o.bbox.x1,y:(o.bbox.y0+o.bbox.y1)/2,w:o.bbox.x1-o.bbox.x0,h:o.bbox.y1-o.bbox.y0}));
+  // Sütunlar: "Kredi  ECTS  NOT" başlıkları
+  const heads=ws.filter(o=>/^Kredi$/i.test(o.s)).map(o=>{const e=ws.find(q=>/^ECTS$/i.test(q.s)&&Math.abs(q.y-o.y)<o.h&&q.x>o.r&&q.x-o.r<o.w*2);if(!e)return null;const c=o.x+o.w/2,g=e.x+e.w/2-c;const n=ws.find(q=>/^N[OÖ]T$/i.test(q.s)&&Math.abs(q.y-o.y)<o.h&&q.x>e.r&&q.x-e.r<g);return{c,g,n:n?n.r:c+g*2.16,y:o.y}}).filter(Boolean);
+  if(!heads.length)throw Error("head");
+  heads.sort((a,b)=>a.c-b.c);
+  const L=heads[0],Rr=heads.findLast(h=>h.c-L.c>L.g*4),mid=Rr?L.n+L.g*.3:L.c>cv.width/2?0:Infinity,u=L.g/43;
+  const rows=[...ws].sort((a,b)=>a.y-b.y).reduce((o,i)=>{const l=o.at(-1);if(l&&Math.abs(l.y-i.y)<5*u)l.push(i);else{o.push([i]);o.at(-1).y=i.y}return o},[]);
+  const text=rows.map(l=>[...l].sort((a,b)=>a.x-b.x).map(i=>i.s).join(" ")).join("\n");
+  const cell=document.createElement("canvas"),cc=cell.getContext("2d",{willReadFrequently:true});
+  // Hücredeki yazıyı bulur, sıkı keser ve sabit boya büyütür. Dönen değer: yazının yüksekliği / hücre
+  let box=null;
+  const cut=(x0,x1,y)=>{
+    const W=Math.round(x1-x0),H=Math.round(15*u);x0=Math.round(x0);const y0=Math.round(y-H/2);
+    const q=cx.getImageData(x0,y0,W,H).data;let t=1e9,b=-1,l=1e9,r=-1;
+    for(let i=0;i<q.length;i+=4)if(q[i]<150){const yy=Math.floor(i/4/W),xx=i/4%W;t=Math.min(t,yy);b=Math.max(b,yy);l=Math.min(l,xx);r=Math.max(r,xx)}
+    box=b<0?null:[x0+l-2,y0+t-2,r-l+5,b-t+5];return b<0?0:(b-t+1)/H;
+  };
+  // Aynı hücreyi birkaç boyda okuyup çoğunluğu alır
+  const vote=async(chars,mode,fix)=>{
+    const n={};await w.setParameters({tessedit_pageseg_mode:mode,tessedit_char_whitelist:chars});
+    for(const ht of [36,48,30,60,42]){
+      const z=ht/box[3];cell.width=box[2]*z+40;cell.height=ht+40;cc.imageSmoothingQuality="high";
+      cc.fillStyle="#fff";cc.fillRect(0,0,cell.width,cell.height);cc.drawImage(cv,...box,20,20,box[2]*z,ht);
+      const v=fix((await w.recognize(cell)).data.text.replace(/\s/g,""));if(v!=null&&(n[v]=(n[v]||0)+1)===3)return v;
+    }
+    return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]??null;
+  };
+  const found=[],terms=new Map();
+  for(const h of [0,1]){
+    const col=h?Rr||L:L,inH=o=>(o.x>=mid)===!!h;let t=null;
+    for(const l of rows){
+      const it=l.filter(inH).sort((a,b)=>a.x-b.x);if(!it.length)continue;
+      const m=it.map(i=>i.s).join(" ").match(/(20\d\d) ?[-–—] ?(20\d\d) ?(G.z|Bahar|Yaz)/i);
+      if(m){const n={g:"Güz",b:"Bahar",y:"Yaz"}[m[3][0].toLowerCase()];t=+m[1]*10+["Güz","Bahar","Yaz"].indexOf(n);terms.set(t,`${m[1]}-${m[2]} ${n}`);continue}
+      const i=it.findIndex(o=>o.x<col.c-7*col.g&&codeOf(o.s));if(i<0||t==null)continue;
+      const y=it[i].y,end=col.c-2.2*col.g,nm=a=>a.filter(o=>o.x>it[i].r&&o.x<end&&!/^(TR|EN|DE|FR|M|\|)$/.test(o.s)).map(o=>o.s).join(" ");
+      let name=nm(it);
+      if(!name)name=nm(ws.filter(o=>inH(o)&&Math.abs(o.y-y)<14*u&&!codeOf(o.s)).sort((a,b)=>Math.abs(a.y-b.y)>5*u?a.y-b.y:a.x-b.x));
+      found.push({code:codeOf(it[i].s),name:name.replace(/ (i|İ|iİ|İİ|l|\|)$/," 1"),y,col,t,x0:it[i].x,x1:it[i].r});
+    }
+  }
+  const list=[];
+  for(const [i,o] of found.entries()){
+    say(`Notlar okunuyor: ${i+1} / ${found.length}`);
+    const {c,g,n}=o.col;let cr=null,gr="";
+    if(cut(c-g*.36,c+g*.36,o.y)){const v=await vote("0123456789","10",v=>/^\d{1,2}$/.test(v)&&+v<=20?v:null);if(v!=null)cr=+v}
+    if(cut(n-g*.62,n+g*.12,o.y)>.25)gr=await vote("ABCDF","8",v=>v in P?v:null)??"?";
+    if(cut(o.x0-2*u,o.x1+2*u,o.y)){const v=await vote("ABCDEFGHIKLMNOPRSTUVYZ0123456789","8",v=>/^[A-Z]{3}\d{4}$/.test(v)?v:null);if(v)o.code=v}
+    list.push({code:o.code,name:o.name||o.code,cr,g:gr,t:o.t});
+  }
+  return{list,terms,text};
+};
+const parseImgs=async files=>{
+  const list=[],terms=new Map();let all="";
+  for(const [i,f] of files.entries()){
+    const pre=files.length>1?`${i+1}. görüntü. `:"";$("busy").textContent=pre+"Görüntü okunuyor, ilk seferde yarım dakikayı bulabilir…";
+    const r=await parseImg(f,m=>$("busy").textContent=pre+m);
+    r.terms.forEach((v,k)=>terms.set(k,v));all+=r.text+"\n";
+    for(const c of r.list)if(!list.some(x=>x.code===c.code&&x.t===c.t))list.push(c);
+  }
+  if(!list.length)throw Error("img");
+  list.forEach((c,i)=>c.id="c"+i);
+  const s=finish(list,terms,all),bad=list.filter(c=>c.cr==null||c.g==="?");
+  s.edit=!s.ok||bad.length>0;
+  if(bad.length){s.ok=false;s.note=`${list.length} ders okundu ama şunlar tam okunamadı, elle tamamla: ${bad.map(c=>c.name).join(", ")}.`}
+  else if(s.ok)s.note+=" Yine de harfleri bir gözden geçir.";
+  if(!s.ok)s.note+=" Uğraşmak istemezsen PDF'i yükle, daha doğru okunur.";
+  return s;
+};
+const lines=items=>{
+  const out=[];
+  for(const i of [...items].sort((a,b)=>b.y-a.y)){
+    const l=out.at(-1);
+    if(l&&Math.abs(l.y-i.y)<2.5)l.it.push(i);else out.push({y:i.y,it:[i]});
+  }
+  for(const l of out){
+    l.it.sort((a,b)=>a.x-b.x);let s="",end=null;
+    for(const i of l.it){if(end!=null&&i.x-end>1)s+=" ";s+=i.s;end=i.x+i.w}
+    l.s=s.replace(/\s+/g," ").trim();
+  }
+  return out;
+};
+const RX=/^([A-ZÇĞİÖŞÜ]{2,5} ?\d{3,4}[A-Z]?) (?:(?:TR|EN|DE|FR) )?(?:M )?(.*?) ?([A-Z]{1,3}) (\d+(?:[.,]\d+)?) (\d+(?:[.,]\d+)?)(?: ?(-+(?: -+)?|[A-Z]{1,2}\d?))?$/;
+const TX=/(20\d\d) ?- ?(20\d\d) ?(Güz|Bahar|Yaz)/i;
+const parsePdf=async buf=>{
+  const lib=await pdfjs();
+  const doc=await lib.getDocument({data:buf,isEvalSupported:false}).promise;
+  const list=[],terms=new Map(),side=[null,null];let all="",chars=0;
+  for(let n=1;n<=doc.numPages;n++){
+    const pg=await doc.getPage(n),mid=pg.getViewport({scale:1}).width/2-3;
+    const it=(await pg.getTextContent()).items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.normalize("NFC"),x:i.transform[4],y:i.transform[5],w:i.width}));
+    chars+=it.length;all+=lines(it).map(l=>l.s).join("\n")+"\n";
+    for(const h of [0,1]){
+      const ls=lines(it.filter(i=>(i.x>=mid)===!!h));
+      ls.forEach((l,k)=>{
+        const t=l.s.match(TX);
+        if(t){const o=+t[1]*10+{g:0,b:1,y:2}[t[3][0].toLowerCase()];terms.set(o,`${t[1]}-${t[2]} ${t[3]}`);side[h]=o;return}
+        const m=l.s.match(RX);if(!m||side[h]==null)return;
+        let name=m[2];
+        if(!name)name=[ls[k-1],ls[k+1]].filter(x=>x&&Math.abs(x.y-l.y)<8&&!RX.test(x.s)&&!TX.test(x.s)).map(x=>x.s).join(" ");
+        list.push({id:"c"+list.length,code:m[1].replace(" ",""),name:name||m[1],cr:num(m[4]),g:m[6]&&!m[6].startsWith("-")?m[6]:"",t:side[h]});
+      });
+    }
+  }
+  if(!list.length)throw Error(chars<20?"scan":"format");
+  return finish(list,terms,all);
+};
+const finish=(list,terms,all)=>{
+  const s=blank(),top=Math.max(...list.map(c=>c.t));
+  s.list=list.sort((a,b)=>a.t-b.t);
+  const live=list.some(c=>c.t===top&&!c.g);
+  s.src=true;s.dept=(all.match(/Bölüm ?\/ ?Program ?:? ?(.+?)(?: Uyruğu|\n|$)/)?.[1]||"").replace(/[^\p{L} .()-]/gu,"").trim().slice(0,60);s.sinif=+(all.match(/Sınıf ?\/ ?Dönem ?:? ?([1-6])/)?.[1]||0);
+  s.now=live?top:top+1;s.term=live?terms.get(top):"Sonraki dönem";
+  // Transkriptin kendi ortalamasıyla karşılaştır
+  const keep=S;S=s;const mine=[avg({})];
+  s.list=list.filter(c=>c.t!==s.now);mine.push(avg({}));s.list=list;S=keep;
+  const given=[...all.matchAll(/Genel Not Ortalaması[^:\n]*: ?(\d[.,]\d+)/g)].map(m=>num(m[1]));
+  const hit=given.find(g=>mine.some(x=>x!=null&&Math.abs(rnd(x)-g)<.0051));
+  const c=`${list.length} ders okundu.`;
+  if(!given.length){s.note=c+" Transkriptte genel ortalama bulunamadı, dersleri kontrol et."}
+  else if(hit!=null)s.note=`${c} Hesap, transkriptteki ${f(hit)} ortalamayla tutuyor.`;
+  else{s.ok=false;s.note=`${c} Transkriptte ${f(given[0])} yazıyor, buradaki hesap ${f(mine[1]??mine[0])}. Önceki derslerin notlarını${s.list.some(c=>c.cr==null)?"":" ve kredilerini"} kontrol et.`}
+  return s;
+};
+const ERR={ocr:"Görüntü okuyucu yüklenemedi. Tekrar dene ya da PDF yükle.",head:"Tablo başlıkları bulunamadı. “Kredi, ECTS, NOT” satırı görünen net bir ekran görüntüsü seç ya da PDF yükle.",img:"Görüntüde ders okunamadı. Daha net bir ekran görüntüsü ya da PDF dene.",lib:"PDF okuyucu yüklenemedi. İnternetini kontrol edip tekrar dene.",scan:"Bu PDF bir fotoğraf ya da tarama. OBS'den indirdiğin asıl PDF'i seç.",format:"Dersler bulunamadı. YTÜ OBS transkripti değilse dersleri elle girebilirsin."};
+const read=async files=>{
+  files=[...files];if(!files.length)return;const pdf=files.find(f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name));
+  $("msg").hidden=true;$("busy").hidden=false;$("busy").textContent="Transkript okunuyor…";$("pick").disabled=true;
+  try{const s=pdf?await parsePdf(await pdf.arrayBuffer()):await parseImgs(files);s.izin=izin===true;go(s);oto()}
+  catch(e){$("msg").textContent=ERR[e.message]||"Bu dosya açılamadı. Şifresiz bir PDF ya da ekran görüntüsü seç.";$("msg").hidden=false}
+  $("busy").hidden=true;$("pick").disabled=false;$("file").value="";
+};
+
+let izin=null;
+$("pick").addEventListener("click",()=>$("file").click());
+$("evet").addEventListener("click",()=>{izin=true;$("file").click()});
+$("hayir").addEventListener("click",()=>{izin=false;$("file").click()});
+if(acik){
+  $("pick").hidden=true;$("sec").hidden=false;document.querySelectorAll("[data-a]").forEach(e=>e.textContent=A[e.dataset.a]);
+  rpc("katki_sayisi",{}).then(n=>{if(n>=10){$("sayac").textContent=`Şu ana kadar ${n} kişi katkı verdi.`;$("sayac").hidden=false}}).catch(()=>{});
+}
+$("file").addEventListener("change",e=>read(e.target.files));
+const D=$("drop");
+addEventListener("dragover",e=>{e.preventDefault();D.classList.add("over")});
+addEventListener("dragleave",()=>D.classList.remove("over"));
+addEventListener("drop",e=>{e.preventDefault();D.classList.remove("over");if($("start").hidden)return;if(acik&&izin===null){$("msg").textContent="Önce yukarıdan Evet ya da Hayır seç.";$("msg").hidden=false;return}read(e.dataTransfer.files)});
+$("demo").addEventListener("click",()=>{
+  const s=blank(),o=[["Matematik 1",4,"BA"],["Fizik 1",4,"BB"],["Lineer Cebir",2,"AA"],["Teknik Resim",3,"CB"],["Genel Kimya",4,"CC"]],n=[["Matematik 2",4],["Fizik 2",4],["Programlama",3],["Olasılık",3]];
+  s.list=[...o.map(([name,cr,g],i)=>({id:"o"+i,code:"",name,cr,g,t:0})),...n.map(([name,cr],i)=>({id:"n"+i,code:"",name,cr,g:"",t:1}))];
+  s.now=1;s.sc[0]={n0:"BA",n1:"BB"};s.note="Örnek veri, gerçek bir öğrenciye ait değil.";s.goal="3,10";go(s);
+});
+$("manual").addEventListener("click",()=>{const s=blank();s.now=1;s.open=true;s.note="Yalnızca eklediğin dersler hesaba katılır.";go(s);$("an").focus()});
+$("again").addEventListener("click",()=>{izin=null;$("kd").hidden=true;S=blank();try{localStorage.removeItem(KEY)}catch(e){}draw()});
+$("app").addEventListener("change",e=>{
+  const k=e.target.dataset.cr;if(k){const v=num(e.target.value);if(v>=0&&v<=30){S.list.find(x=>x.id===k).cr=v;draw();save()}return}
+  const id=e.target.dataset.id;if(!id)return;
+  const c=S.list.find(x=>x.id===id),v=e.target.value;
+  if(v===c.g)delete S.sc[S.cur][id];else S.sc[S.cur][id]=v;
+  e.target.classList.toggle("on",!!v&&(c.t===S.now||v!==c.g));results();save();
+});
+$("app").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.tab)S.cur=+d.tab;
+  else if("fill" in d)for(const c of S.list){if(c.t===S.now&&!c.g)S.sc[S.cur][c.id]=d.fill}
+  else if(d.del){S.list=S.list.filter(c=>c.id!==d.del);S.sc.forEach(m=>delete m[d.del]);S.open=true}
+  else return;
+  draw();save();
+  if(d.tab)$("tabs").children[S.cur].focus();
+});
+$("goal").addEventListener("input",e=>{S.goal=e.target.value;results();save()});
+$("add").addEventListener("submit",e=>{
+  e.preventDefault();const n=$("an").value.trim(),c=num($("ac").value);
+  if(!n||!(c>=0&&c<=30)){$("ac").focus();return}
+  S.list.push({id:"m"+Date.now(),code:"",name:n,cr:c,g:"",t:S.now});$("an").value=$("ac").value="";draw();save();$("an").focus();
+});
+$("kc").addEventListener("change",e=>$("kg").disabled=!e.target.checked);
+$("kn").addEventListener("change",e=>{S.sinif=+e.target.value;save()});
+$("kb").addEventListener("input",e=>{S.dept=e.target.value;save()});
+// Aynı kişi yeniden yüklerse kaydı güncellenir, başka biriyse yeni kayıt açılır
+const ayni=v=>{try{const o=JSON.parse(localStorage.getItem(KK+"-iz")||"[]"),n=new Set(v.map(c=>c.c+c.g+c.t));return o.length>0&&o.filter(x=>n.has(x)).length>=Math.min(o.length,n.size)*.9}catch(e){return false}};
+const gonder=async()=>{
+  const b=$("kb").value.trim().replace(/\s+/g," ").toLocaleLowerCase("tr").replace(/(^|[\s(-])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase("tr")).replace(/ Ve /g," ve "),v=paket();
+  const k=kod()&&ayni(v)?kod():[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
+  const ne=await rpc("katki_ver",{p_kod:k,p_bolum:b,p_sinif:+$("kn").value,p_dersler:v,p_surum:SURUM});
+  try{localStorage.setItem(KK,k);if(ne!=="eski"||!localStorage.getItem(KK+"-iz"))localStorage.setItem(KK+"-iz",JSON.stringify(v.map(c=>c.c+c.g+c.t)))}catch(e){}
+  katki();$("katki").hidden=false;$("kform").hidden=true;$("kok").hidden=false;$("kkod").textContent=k;$("km").textContent="";
+  $("kd").hidden=false;$("kd").innerHTML=`${ne==="guncel"?"Eski kaydın bulundu ve güncellendi.":ne==="eski"?"Havuzda daha yeni transkriptin var, ona dokunulmadı.":v.length+" dersin havuza eklendi, teşekkürler."} <a href="istatistik.html"><b>Bölüm sıranı ve istatistikleri gör</b></a> · <a href="#katki" id="kgit">Kodunu gör ya da sil</a>`;
+};
+$("kd").addEventListener("click",e=>{if(e.target.id==="kgit"){e.preventDefault();$("katki").scrollIntoView()}});
+const oto=async()=>{
+  $("kd").hidden=true;if(!acik||!S.izin)return;
+  $("kd").hidden=false;
+  if(!S.ok||!paket().length){$("kd").textContent="Dersler tam okunamadığı için notların havuza eklenmedi.";return}
+  const b=$("kb").value.trim();
+  const form=()=>{$("katki").hidden=false;$("kform").hidden=false;$("kok").hidden=true};
+  if(b.length<3||!$("kn").value){form();$("kd").textContent="Bölümün ya da sınıfın okunamadı. Havuza eklemek için sayfanın altında tamamla.";return}
+  $("kd").textContent="Notların havuza ekleniyor…";
+  try{await gonder()}catch(e){form();$("kd").textContent="Notların havuza eklenemedi. İstersen sayfanın altından tekrar dene."}
+};
+$("kg").addEventListener("click",async()=>{
+  const b=$("kb").value.trim();if(!$("kc").checked)return;
+  if(b.length<3||/\d/.test(b)){$("km").textContent="Bölümünü yaz.";$("kb").focus();return}
+  if(!$("kn").value){$("km").textContent="Sınıfını seç.";$("kn").focus();return}
+  $("kg").disabled=true;$("km").textContent="Gönderiliyor…";
+  try{await gonder()}catch(e){$("km").textContent="Gönderilemedi. Biraz sonra tekrar dene.";$("kg").disabled=false}
+});
+$("ks").addEventListener("click",async()=>{
+  $("km").textContent="Siliniyor…";
+  try{await rpc("katki_sil",{p_kod:$("kkod").textContent});try{localStorage.removeItem(KK);localStorage.removeItem(KK+"-iz")}catch(e){}S.izin=false;save();katki();$("katki").hidden=true;$("kd").hidden=false;$("kd").textContent="Verin havuzdan silindi."}
+  catch(e){$("km").textContent="Silinemedi. Tekrar dene."}
+});
+const good=s=>s&&Array.isArray(s.list)&&Array.isArray(s.sc)&&s.sc.length===3;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(good(s))S=s}catch(e){}
+draw();
+const h=window.claude?.hot;
+h?.snapshot?.(()=>S);h?.ready?.(d=>{if(good(d)){S=d;draw()}});
+}
+</script></body></html>
