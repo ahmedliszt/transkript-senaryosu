@@ -44,8 +44,9 @@ select,input{font:600 16px Inter,system-ui,sans-serif;height:44px;width:100%;pad
 <button id="pick" class="main" type="button">PDF ya da ekran görüntüsü seç</button>
 <div id="sec" hidden>
 <h2>Notların istatistik havuzuna eklensin mi?</h2>
-<p>Evet dersen bölümün, derslerin, kredilerin, harf notların ve dersi kaçıncı döneminde aldığın, dosyan okununca otomatik kaydedilir. Amaç, “Matematik 1'den AA alanlar Devre Teorisi'nden ne alıyor?” gibi istatistikler çıkarmak.</p>
-<p>Notların <b>adın olmadan</b> saklanır. Adın, öğrenci numaran, T.C. numaran ve dosyan gönderilmez. Notların tek kayıt olarak birlikte durur, <span data-a="sorumlu"></span> görebilir. Seni iyi tanıyan biri tahmin edebilir. İstediğin an silebilirsin. <a href="gizlilik.html">Aydınlatma metni</a></p>
+<p>Evet dersen bölümün, sınıfın, derslerin, kredilerin, harf notların ve dersi kaçıncı döneminde aldığın, dosyan okununca otomatik kaydedilir. Amaç, “Matematik 1'den AA alanlar Devre Teorisi'nden ne alıyor?” gibi istatistikler çıkarmak.</p>
+<p>Notların <b>adın olmadan</b> saklanır. Adın, öğrenci numaran, T.C. numaran ve dosyan gönderilmez. Notların tek kayıt olarak birlikte durur, <span data-a="sorumlu"></span> görebilir. Seni iyi tanıyan biri tahmin edebilir. İstediğin an silebilirsin.</p>
+<p><b>Evet diyenler bölümündeki sırasını ve ders istatistiklerini görebilir.</b> Bunun için ortalaman hesaplanıp bölümünün ve sınıfının sıralamasına isimsiz katılır. Sonraki dönem yeni transkriptini yüklersen eski kaydın notlarından tanınıp güncellenir. Diğer kullanıcılar senin notlarını ya da ortalamanı tek tek göremez, yalnızca en az 10 kişilik grupların toplu sonucunu görür. Hayır dersen ortalama hesaplayıcı aynı çalışır, sıralama ve istatistik sayfası açılmaz. <a href="gizlilik.html">Aydınlatma metni</a></p>
 <div class="iki"><button id="evet" class="main" type="button">Evet, ekle ve transkript seç</button><button id="hayir" class="main" type="button">Hayır, eklemeden transkript seç</button></div>
 <p id="sayac" hidden></p>
 </div>
@@ -56,7 +57,7 @@ select,input{font:600 16px Inter,system-ui,sans-serif;height:44px;width:100%;pad
 <p id="msg" role="alert" hidden></p>
 <div class="alt"><button id="demo" type="button">Örnekle dene</button><button id="manual" type="button">Dersleri elle gir</button></div>
 <p>En doğru sonuç PDF ile çıkar. Ekran görüntüsünde yazılar net, “Kredi, ECTS, NOT” başlıkları görünür olsun. Birden fazla görüntü seçebilirsin.</p>
-<p>Dosyan telefonunda ya da bilgisayarında okunur, dosyanın kendisi hiçbir yere gönderilmez. Notların da yalnızca sen “Evet” dersen, adın olmadan gönderilir. İki seçenekte de site aynı çalışır.</p>
+<p>Dosyan telefonunda ya da bilgisayarında okunur, dosyanın kendisi hiçbir yere gönderilmez. Notların da yalnızca sen “Evet” dersen, adın olmadan gönderilir. Hayır dersen de ortalama hesaplayıcı aynı çalışır.</p>
 <p class="dim">Yıldız Teknik Üniversitesi OBS transkriptine göre hazırlandı. Üniversiteyle resmî bir bağlantısı yoktur. Kesin ortalama için OBS'yi esas al.</p>
 </div></div>
 
@@ -102,15 +103,16 @@ summary{font:700 21px/1.2 "Space Grotesk",Inter,sans-serif;padding:12px 0;cursor
 <section id="katki" hidden>
 <h2>Notlarımla katkı ver (isteğe bağlı)</h2>
 <div id="kform">
-<p>Bölümün, ders kodların, ders adların, kredilerin, harf notların ve hangi dönemde aldığın kaydedilir. Amaç, “Matematik 1'den AA alanlar Devre Teorisi'nden ne alıyor?” gibi istatistikler çıkarmak.</p>
-<p>Adın, öğrenci numaran, T.C. kimlik numaran ve dosyan <b>gönderilmez</b>. Ama notların tek bir kişinin kaydı olarak birlikte durur ve <span data-a="sorumlu"></span> bunları bir arada görebilir. Seni iyi tanıyan biri notlarından tahmin edebilir. İstemezsen boş bırak, site aynen çalışır.</p>
+<p>Bölümün, sınıfın, ders kodların, ders adların, kredilerin, harf notların ve hangi dönemde aldığın kaydedilir. Amaç, “Matematik 1'den AA alanlar Devre Teorisi'nden ne alıyor?” gibi istatistikler çıkarmak.</p>
+<p>Adın, öğrenci numaran, T.C. kimlik numaran ve dosyan <b>gönderilmez</b>. Ama notların tek bir kişinin kaydı olarak birlikte durur ve <span data-a="sorumlu"></span> bunları bir arada görebilir. Seni iyi tanıyan biri notlarından tahmin edebilir. Ortalaman bölüm sıralamasına isimsiz katılır. Katkı verenler yalnızca en az 10 kişilik grupların toplu sonucunu görür. İstemezsen boş bırak, hesaplayıcı aynen çalışır.</p>
 <label class="dim" for="kb">Bölümün</label><input id="kb" maxlength="60">
+<label class="dim" for="kn">Sınıfın</label><select id="kn"><option value="">Seç</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
 <details><summary>Gönderilecek veriyi gör</summary><pre id="kon"></pre></details>
 <p><a href="gizlilik.html">Aydınlatma metnini oku</a></p>
 <label id="kl"><input id="kc" type="checkbox"> <span>Yukarıda yazan notlarımın bu istatistik amacıyla saklanmasını kabul ediyorum.</span></label>
 <button id="kg" class="main" type="button" disabled>Katkı ver</button>
 </div>
-<div id="kok" hidden><p>Kaydedildi, teşekkürler. Silme kodun:</p><pre id="kkod"></pre><p class="dim">Bu kodu sakla. Başka cihazdan silmek için aydınlatma sayfasında gerekir.</p><button id="ks" type="button">Verimi sil</button></div>
+<div id="kok" hidden><p>Notların havuzda. <a href="istatistik.html">Ders istatistiklerini gör</a></p><p>Silme kodun:</p><pre id="kkod"></pre><p class="dim">Bu kodu sakla. Başka cihazdan silmek için aydınlatma sayfasında gerekir.</p><button id="ks" type="button">Verimi sil</button></div>
 <p id="km" role="status"></p>
 </section>
 <style>#katki input:not([type=checkbox]){margin-bottom:8px}#kl{display:flex;gap:10px;align-items:flex-start;margin:14px 0}#kc{width:24px;height:24px;flex:none;margin:0}#katki pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#kg:disabled{opacity:.45}a{color:inherit}</style>
@@ -149,7 +151,7 @@ const row=c=>{
   return `<div class="row"><label for="g${c.id}"><b>${esc(c.name)}</b><span class="dim">${c.code?esc(c.code)+", ":""}${c.cr==null?"kredi okunamadı":c.cr?String(c.cr).replace(".",",")+" kredi":"kredisiz"}</span></label><select id="g${c.id}" data-id="${c.id}" class="${v&&(c.t===S.now||v!==c.g)?"on":""}"><option value="">Seç</option>${opts.map(g=>`<option${g===v?" selected":""}>${esc(g)}</option>`).join("")}</select><button type="button" data-del="${c.id}" aria-label="${esc(c.name)} dersini çıkar">×</button>${c.cr==null||S.edit?`<input data-cr="${c.id}" id="k${c.id}" inputmode="decimal" value="${c.cr==null?"":String(c.cr).replace(".",",")}" placeholder="Kredisini yaz" aria-label="${esc(c.name)} kredisi">`:""}</div>`;
 };
 /* İsteğe bağlı katkı */
-const A=window.AYAR||{},SURUM="2026-12-2",KK="not-katki-kodu";
+const A=window.AYAR||{},SURUM="2026-12-5",KK="not-katki-kodu";
 const acik=!!(A.url&&A.anahtar&&A.sorumlu&&A.iletisim&&A.sunucu);
 const kod=()=>{try{return localStorage.getItem(KK)}catch(e){return null}};
 const paket=()=>{
@@ -162,7 +164,7 @@ const katki=()=>{
   if($("katki").hidden)return;
   document.querySelectorAll("[data-a]").forEach(e=>e.textContent=A[e.dataset.a]);
   $("kform").hidden=!!k;$("kok").hidden=!k;$("kkod").textContent=k||"";
-  $("kb").value=S.dept||"";$("kc").checked=false;$("kg").disabled=true;
+  $("kb").value=S.dept||"";$("kn").value=S.sinif||"";$("kc").checked=false;$("kg").disabled=true;
   $("kon").textContent=v.map(c=>`${c.t}. dönem  ${c.c}  ${c.n}  ${c.k} kredi  ${c.g}`).join("\n");
 };
 const results=()=>{
@@ -337,7 +339,7 @@ const finish=(list,terms,all)=>{
   const s=blank(),top=Math.max(...list.map(c=>c.t));
   s.list=list.sort((a,b)=>a.t-b.t);
   const live=list.some(c=>c.t===top&&!c.g);
-  s.src=true;s.dept=(all.match(/Bölüm ?\/ ?Program ?:? ?(.+?)(?: Uyruğu|\n|$)/)?.[1]||"").replace(/[^\p{L} .()-]/gu,"").trim().slice(0,60);
+  s.src=true;s.dept=(all.match(/Bölüm ?\/ ?Program ?:? ?(.+?)(?: Uyruğu|\n|$)/)?.[1]||"").replace(/[^\p{L} .()-]/gu,"").trim().slice(0,60);s.sinif=+(all.match(/Sınıf ?\/ ?Dönem ?:? ?([1-6])/)?.[1]||0);
   s.now=live?top:top+1;s.term=live?terms.get(top):"Sonraki dönem";
   // Transkriptin kendi ortalamasıyla karşılaştır
   const keep=S;S=s;const mine=[avg({})];
@@ -402,16 +404,17 @@ $("add").addEventListener("submit",e=>{
   S.list.push({id:"m"+Date.now(),code:"",name:n,cr:c,g:"",t:S.now});$("an").value=$("ac").value="";draw();save();$("an").focus();
 });
 $("kc").addEventListener("change",e=>$("kg").disabled=!e.target.checked);
+$("kn").addEventListener("change",e=>{S.sinif=+e.target.value;save()});
 $("kb").addEventListener("input",e=>{S.dept=e.target.value;save()});
 // Aynı kişi yeniden yüklerse kaydı güncellenir, başka biriyse yeni kayıt açılır
-const ayni=v=>{try{const o=JSON.parse(localStorage.getItem(KK+"-iz")||"[]"),n=new Set(v.map(c=>c.c+c.g+c.t));return o.length>0&&o.filter(x=>n.has(x)).length>=o.length*.9}catch(e){return false}};
+const ayni=v=>{try{const o=JSON.parse(localStorage.getItem(KK+"-iz")||"[]"),n=new Set(v.map(c=>c.c+c.g+c.t));return o.length>0&&o.filter(x=>n.has(x)).length>=Math.min(o.length,n.size)*.9}catch(e){return false}};
 const gonder=async()=>{
-  const b=$("kb").value.trim(),v=paket();
+  const b=$("kb").value.trim().replace(/\s+/g," ").toLocaleLowerCase("tr").replace(/(^|[\s(-])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase("tr")).replace(/ Ve /g," ve "),v=paket();
   const k=kod()&&ayni(v)?kod():[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
-  await rpc("katki_ver",{p_kod:k,p_bolum:b,p_dersler:v,p_surum:SURUM});
-  try{localStorage.setItem(KK,k);localStorage.setItem(KK+"-iz",JSON.stringify(v.map(c=>c.c+c.g+c.t)))}catch(e){}
+  const ne=await rpc("katki_ver",{p_kod:k,p_bolum:b,p_sinif:+$("kn").value,p_dersler:v,p_surum:SURUM});
+  try{localStorage.setItem(KK,k);if(ne!=="eski"||!localStorage.getItem(KK+"-iz"))localStorage.setItem(KK+"-iz",JSON.stringify(v.map(c=>c.c+c.g+c.t)))}catch(e){}
   katki();$("katki").hidden=false;$("kform").hidden=true;$("kok").hidden=false;$("kkod").textContent=k;$("km").textContent="";
-  $("kd").hidden=false;$("kd").innerHTML=`${v.length} dersin havuza eklendi, teşekkürler. <a href="#katki" id="kgit">Kodunu gör ya da sil</a>`;
+  $("kd").hidden=false;$("kd").innerHTML=`${ne==="guncel"?"Eski kaydın bulundu ve güncellendi.":ne==="eski"?"Havuzda daha yeni transkriptin var, ona dokunulmadı.":v.length+" dersin havuza eklendi, teşekkürler."} <a href="istatistik.html"><b>Bölüm sıranı ve istatistikleri gör</b></a> · <a href="#katki" id="kgit">Kodunu gör ya da sil</a>`;
 };
 $("kd").addEventListener("click",e=>{if(e.target.id==="kgit"){e.preventDefault();$("katki").scrollIntoView()}});
 const oto=async()=>{
@@ -420,13 +423,14 @@ const oto=async()=>{
   if(!S.ok||!paket().length){$("kd").textContent="Dersler tam okunamadığı için notların havuza eklenmedi.";return}
   const b=$("kb").value.trim();
   const form=()=>{$("katki").hidden=false;$("kform").hidden=false;$("kok").hidden=true};
-  if(b.length<3){form();$("kd").textContent="Bölümün okunamadı. Havuza eklemek için sayfanın altında bölümünü yaz.";return}
+  if(b.length<3||!$("kn").value){form();$("kd").textContent="Bölümün ya da sınıfın okunamadı. Havuza eklemek için sayfanın altında tamamla.";return}
   $("kd").textContent="Notların havuza ekleniyor…";
   try{await gonder()}catch(e){form();$("kd").textContent="Notların havuza eklenemedi. İstersen sayfanın altından tekrar dene."}
 };
 $("kg").addEventListener("click",async()=>{
   const b=$("kb").value.trim();if(!$("kc").checked)return;
   if(b.length<3||/\d/.test(b)){$("km").textContent="Bölümünü yaz.";$("kb").focus();return}
+  if(!$("kn").value){$("km").textContent="Sınıfını seç.";$("kn").focus();return}
   $("kg").disabled=true;$("km").textContent="Gönderiliyor…";
   try{await gonder()}catch(e){$("km").textContent="Gönderilemedi. Biraz sonra tekrar dene.";$("kg").disabled=false}
 });
